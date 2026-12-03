@@ -1,0 +1,11 @@
+版本化结构迁移目录（保留目录即保留能力）。
+
+命名：YYYYMMDDHHMMSS_描述.sql，文件内用 -- @up / -- @down 分段。
+执行：php webman cccms:db-migrate（--status / --dry-run / --rollback / --ack）。
+记录：sys_migration（plugin + name 唯一，带 checksum）。
+
+所有「截至 @schema-baseline 声明版本」的结构与初始数据已合并进
+db/schema.sql 与 db/seed.sql，所以这里不再存放历史文件。
+后续发版若有结构变更：新增一条迁移文件，同时把最终形态写进
+db/schema.sql（数据写进 db/seed.sql），并抬升 schema.sql 顶部的
+@schema-baseline 到该迁移的版本号，全新库才会跳过重放。

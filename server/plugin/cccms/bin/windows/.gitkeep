@@ -1,0 +1,4 @@
+# 本地开发（Windows）ffmpeg/ffprobe 放这里：ffmpeg.exe、ffprobe.exe
+# 二进制不进 git：首次缺失时由 FfmpegDownloader 从镜像下载到这里（默认 npmmirror），
+# 也可自行放入。代码见 plugin\cccms\support\Media\FfmpegBinary::bundledPath()。
+# 用途：视频封面截帧与时长/宽高探测（附件库、素材库共用），缺失时静默降级。

@@ -1,0 +1,26 @@
+# 仓库根忽略清单（子项目的忽略规则各自维护：server/.gitignore、frontend/.gitignore）
+#
+# 原则：**只忽略生成物与本机私有文件**。文档、配置模板（*.example）、锁文件必须入库。
+
+# ---- 本机私有 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# ---- 编辑器 / IDE ----
+.idea/
+.vscode/*
+!.vscode/settings.json.example
+!.vscode/extensions.json
+*.iml
+
+# ---- 通用生成物 ----
+coverage/
+*.tsbuildinfo
+.tmp/
+.temp/
+
+# AI 协作工具的运行时数据（团队会话 / 任务状态），属本机私有，不入库
+.codebuddy/

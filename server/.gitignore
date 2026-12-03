@@ -1,0 +1,28 @@
+# 运行时目录：默认全部忽略，仅保留 CA 证书包（部署时不必每台机器重新下载）
+/runtime/*
+!/runtime/ca/
+/.idea
+/.vscode
+/vendor
+*.log
+/tests/tmp
+/tests/.phpunit.result.cache
+
+# 环境配置：含 JWT / 加密 / 审计 / 第三方凭证，禁止入库。
+# 模板是 .env.example（逐行同构、只有值不同），新增键必须同步两边。
+/.env
+.env.local
+.env.*.local
+!.env.example
+
+/server.zip
+/*.zip
+
+# PHP CS Fixer configuration
+/.php-cs-fixer.cache
+/.php-cs-fixer.php
+
+# ffmpeg / ffprobe 二进制：缺失时从镜像下载到 plugin/cccms/bin/，不入库（.gitkeep 保留）
+/plugin/cccms/bin/linux/ffmpeg
+/plugin/cccms/bin/linux/ffprobe
+/plugin/cccms/bin/windows/*.exe

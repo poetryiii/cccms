@@ -1,0 +1,133 @@
+/*
+ * 本文件由 `npm run icons:build` 生成，请勿手改。
+ * 图标清单来自 scripts/icon-scan.mjs（与 npm run icons:report 同源）。
+ * 当前子集：91 个字形，6.4 KB。
+ */
+@font-face {
+  font-family: 'remixicon';
+  src: url('../fonts/remixicon-subset.woff2') format('woff2');
+  font-display: swap;
+  font-style: normal;
+  font-weight: normal;
+}
+
+[class^="ri-"], [class*=" ri-"] {
+  font-family: 'remixicon' !important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ri-lg { font-size: 1.3333em; line-height: 0.75em; vertical-align: -.0667em; }
+.ri-xl { font-size: 1.5em; line-height: 0.6666em; vertical-align: -.075em; }
+.ri-xxs { font-size: .5em; }
+.ri-xs { font-size: .75em; }
+.ri-sm { font-size: .875em }
+.ri-1x { font-size: 1em; }
+.ri-2x { font-size: 2em; }
+.ri-3x { font-size: 3em; }
+.ri-4x { font-size: 4em; }
+.ri-5x { font-size: 5em; }
+.ri-6x { font-size: 6em; }
+.ri-7x { font-size: 7em; }
+.ri-8x { font-size: 8em; }
+.ri-9x { font-size: 9em; }
+.ri-10x { font-size: 10em; }
+.ri-fw { text-align: center; width: 1.25em; }
+
+.ri-add-line:before { content: "\ea13"; }
+.ri-alert-line:before { content: "\ea21"; }
+.ri-arrow-down-double-line:before { content: "\f2e1"; }
+.ri-arrow-down-line:before { content: "\ea4c"; }
+.ri-arrow-down-s-line:before { content: "\ea4e"; }
+.ri-arrow-right-line:before { content: "\ea6c"; }
+.ri-arrow-up-double-line:before { content: "\f2eb"; }
+.ri-arrow-up-down-line:before { content: "\ea74"; }
+.ri-arrow-up-line:before { content: "\ea76"; }
+.ri-arrow-up-s-line:before { content: "\ea78"; }
+.ri-award-line:before { content: "\ea8a"; }
+.ri-bar-chart-box-line:before { content: "\ea98"; }
+.ri-bar-chart-line:before { content: "\ea9e"; }
+.ri-book-2-line:before { content: "\ead3"; }
+.ri-briefcase-line:before { content: "\eaf5"; }
+.ri-building-2-line:before { content: "\eb09"; }
+.ri-check-line:before { content: "\eb7b"; }
+.ri-close-line:before { content: "\eb99"; }
+.ri-computer-line:before { content: "\ebca"; }
+.ri-cpu-line:before { content: "\ebf0"; }
+.ri-database-2-line:before { content: "\ec16"; }
+.ri-delete-bin-line:before { content: "\ec2a"; }
+.ri-download-2-line:before { content: "\ec54"; }
+.ri-draggable:before { content: "\f38f"; }
+.ri-edit-line:before { content: "\ec86"; }
+.ri-error-warning-line:before { content: "\eca1"; }
+.ri-expand-height-line:before { content: "\f49b"; }
+.ri-eye-line:before { content: "\ecb5"; }
+.ri-eye-off-line:before { content: "\ecb7"; }
+.ri-file-copy-line:before { content: "\ecd5"; }
+.ri-file-download-line:before { content: "\ecd9"; }
+.ri-file-list-3-line:before { content: "\ecef"; }
+.ri-file-text-line:before { content: "\ed0f"; }
+.ri-filter-3-line:before { content: "\ed25"; }
+.ri-fingerprint-line:before { content: "\ed31"; }
+.ri-folder-check-line:before { content: "\f43d"; }
+.ri-folder-open-line:before { content: "\ed70"; }
+.ri-fullscreen-exit-line:before { content: "\ed9a"; }
+.ri-fullscreen-line:before { content: "\ed9c"; }
+.ri-global-line:before { content: "\edcf"; }
+.ri-home-5-line:before { content: "\ee1f"; }
+.ri-id-card-line:before { content: "\f4e8"; }
+.ri-image-line:before { content: "\ee4b"; }
+.ri-information-line:before { content: "\ee59"; }
+.ri-key-2-line:before { content: "\ee6f"; }
+.ri-layout-grid-line:before { content: "\ee90"; }
+.ri-line-chart-line:before { content: "\eeab"; }
+.ri-link-m:before { content: "\eeaf"; }
+.ri-list-check:before { content: "\eeba"; }
+.ri-loader-4-line:before { content: "\eec6"; }
+.ri-lock-2-line:before { content: "\eecc"; }
+.ri-lock-line:before { content: "\eece"; }
+.ri-logout-box-r-line:before { content: "\eeda"; }
+.ri-magic-line:before { content: "\eeea"; }
+.ri-megaphone-line:before { content: "\f385"; }
+.ri-menu-fold-line:before { content: "\ef3d"; }
+.ri-menu-line:before { content: "\ef3e"; }
+.ri-menu-unfold-line:before { content: "\ef40"; }
+.ri-moon-line:before { content: "\ef75"; }
+.ri-more-2-fill:before { content: "\ef76"; }
+.ri-notification-3-line:before { content: "\ef94"; }
+.ri-notification-line:before { content: "\ef9a"; }
+.ri-pie-chart-line:before { content: "\effa"; }
+.ri-play-circle-line:before { content: "\f009"; }
+.ri-play-fill:before { content: "\f00a"; }
+.ri-printer-line:before { content: "\f029"; }
+.ri-question-line:before { content: "\f045"; }
+.ri-refresh-line:before { content: "\f064"; }
+.ri-restart-line:before { content: "\f080"; }
+.ri-robot-line:before { content: "\f092"; }
+.ri-router-line:before { content: "\f09d"; }
+.ri-search-line:before { content: "\f0d1"; }
+.ri-settings-3-line:before { content: "\f0e6"; }
+.ri-settings-4-line:before { content: "\f0e8"; }
+.ri-shield-user-line:before { content: "\f10c"; }
+.ri-smartphone-line:before { content: "\f15a"; }
+.ri-sort-asc:before { content: "\f15f"; }
+.ri-speed-up-line:before { content: "\f371"; }
+.ri-star-fill:before { content: "\f186"; }
+.ri-star-line:before { content: "\f18b"; }
+.ri-sun-line:before { content: "\f1bf"; }
+.ri-time-line:before { content: "\f20f"; }
+.ri-timer-line:before { content: "\f215"; }
+.ri-tools-line:before { content: "\f21b"; }
+.ri-translate-2:before { content: "\f226"; }
+.ri-upload-2-line:before { content: "\f24a"; }
+.ri-upload-cloud-2-line:before { content: "\f24c"; }
+.ri-user-add-line:before { content: "\f25e"; }
+.ri-user-fill:before { content: "\f25f"; }
+.ri-user-line:before { content: "\f264"; }
+.ri-window-line:before { content: "\f2c6"; }
+/* 全量字体按需加载完成后由 utils/iconFont.ts 挂上 .icon-font-full */
+html.icon-font-full [class^='ri-'],
+html.icon-font-full [class*=' ri-'] {
+  font-family: 'remixicon-full' !important;
+}

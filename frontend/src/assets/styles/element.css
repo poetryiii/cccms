@@ -1,0 +1,282 @@
+/* =====================================================================
+ * Element Plus 主题覆盖（必须在 element-plus 样式之后引入）
+ * 全部通过 EP 的 CSS 变量与少量类选择器完成，暗色随 html.dark 自动生效。
+ * ===================================================================== */
+
+:root {
+  /* ---- 主色系列（默认值；utils/theme.ts 会在运行时按用户选择覆盖） ---- */
+  --el-color-primary: #2b6cff;
+  --el-color-primary-light-3: #6b98ff;
+  --el-color-primary-light-5: #95b6ff;
+  --el-color-primary-light-7: #bfd3ff;
+  --el-color-primary-light-8: #d5e2ff;
+  --el-color-primary-light-9: #eaf0ff;
+  --el-color-primary-dark-2: #2256cc;
+
+  /* ---- 语义色 ---- */
+  --el-color-success: var(--art-success);
+  --el-color-warning: var(--art-warning);
+  --el-color-danger: var(--art-danger);
+  --el-color-error: var(--art-danger);
+  --el-color-info: var(--art-info);
+
+  /* ---- 圆角 ---- */
+  --el-border-radius-base: var(--art-radius);
+  --el-border-radius-small: calc(var(--art-radius) - 2px);
+
+  /* ---- 文本 / 边框 / 填充 ---- */
+  --el-text-color-primary: var(--art-main);
+  --el-text-color-regular: var(--art-sub);
+  --el-text-color-secondary: var(--art-muted);
+  --el-text-color-placeholder: var(--art-muted);
+  --el-border-color: var(--art-card-border);
+  --el-border-color-light: var(--art-card-border);
+  --el-border-color-lighter: var(--art-card-border);
+  --el-fill-color-light: var(--art-hover-bg);
+  --el-fill-color-blank: var(--art-card-bg);
+  --el-bg-color: var(--art-card-bg);
+  --el-bg-color-page: var(--art-body-bg);
+  --el-bg-color-overlay: var(--art-card-bg);
+
+  /* ---- 阴影 ---- */
+  --el-box-shadow-light: var(--art-shadow-1);
+  --el-box-shadow: var(--art-shadow-2);
+}
+
+/* ---- 组件级微调 ---- */
+.el-card {
+  border-color: var(--art-card-border);
+  border-radius: var(--art-radius);
+  box-shadow: var(--art-shadow-1) !important;
+}
+
+.el-card__header {
+  padding: 14px 16px;
+  font-weight: 600;
+  border-bottom-color: var(--art-card-border);
+}
+
+/* 表格：表头浅底、边框与底色全部走 token */
+.el-table {
+  --el-table-border-color: var(--art-card-border);
+  --el-table-header-bg-color: var(--art-gray-100);
+  --el-table-header-text-color: var(--art-main);
+  --el-table-row-hover-bg-color: var(--art-hover-bg);
+  --el-table-bg-color: var(--art-card-bg);
+  --el-table-tr-bg-color: var(--art-card-bg);
+}
+
+html.dark .el-table {
+  --el-table-header-bg-color: var(--art-hover-bg);
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+/*
+ * 单元格内边距按密度档位取值：紧凑 4px / 默认 9px / 宽松 12px。
+ * 不能只写一个固定值 —— 本文件在 Element Plus 之后加载，同权重的
+ * `.el-table .el-table__cell` 会把 `el-table--small` 的 4px 覆盖掉，
+ * 结果选了「紧凑」内边距仍按默认档渲染。
+ */
+.el-table .el-table__cell {
+  padding: 9px 0;
+}
+
+.el-table--small .el-table__cell {
+  padding: 4px 0;
+}
+
+.el-table--large .el-table__cell {
+  padding: 12px 0;
+}
+
+/* 分页 */
+.el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: transparent;
+}
+
+/* 弹窗 / 抽屉 */
+/*
+ * 宽度既不用 vw、也不用 Element Plus 默认的 50%：统一固定 560px。
+ *
+ * 页面上的 `width="XXvw"` 已全部去掉，这里兜住默认值；窄屏由 max-width 收住，
+ * 不会横向滚动（100% 相对遮罩层，不是视口单位）。
+ * 个别弹窗确实需要更宽时，在那一处显式写 `width="900px"`，内联样式会覆盖这里。
+ */
+.el-dialog:not(.is-fullscreen) {
+  --el-dialog-width: 560px;
+  max-width: calc(100% - 32px);
+}
+
+/* 全屏（弹窗右上角最大化）不参与上面的宽度限制，交给 Element Plus 撑满 */
+.el-dialog {
+  border-radius: var(--art-radius);
+  padding: 0;
+}
+
+/*
+ * 抽屉宽度兜底：只保证「不超过视口」，不要留白边。
+ *
+ * 原来写的是 96vw —— 手机端抽屉本该铺满，96vw 会在右侧留下 4vw（375px 屏约 15px）
+ * 的缝隙，看起来像抽屉没推开、又露出一条底层内容；再叠上圆角/滚动条就更明显。
+ * 这里放宽到 100vw，页面上写死的 `size="360"` / `"47vw"` 依旧会被收住不超出屏幕。
+ */
+.el-drawer {
+  max-width: 100vw;
+}
+
+/* 弹窗内容按视口高度滚动：短屏（笔记本 768 高）里长表单不会被按钮顶出屏幕 */
+.el-overlay-dialog {
+  overflow-y: auto;
+}
+
+.el-dialog__header {
+  padding: 16px 20px;
+  margin-right: 0;
+  border-bottom: 1px solid var(--art-card-border);
+}
+
+.el-dialog__body {
+  padding: 20px;
+}
+
+.el-dialog__footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--art-card-border);
+}
+
+.el-drawer__header {
+  padding: 16px 20px;
+  margin-bottom: 0;
+  font-weight: 600;
+  color: var(--art-main);
+  border-bottom: 1px solid var(--art-card-border);
+}
+
+/* 侧边栏菜单：去掉默认边框与背景，交给布局控制 */
+.el-menu {
+  border-right: none;
+}
+
+/*
+ * 树节点圆角跟随主题。
+ *
+ * el-tree 的悬停/选中底色画在 `.el-tree-node__content` 上，EP 默认是直角矩形；
+ * 而主题里的圆角（设置抽屉「圆角」滑杆）改的是 --art-radius，
+ * 这里统一派生一档小圆角，树才不会在一堆圆角卡片里显得突兀。
+ * 减 4px 是为了不超过节点自身高度（26px）的观感上限，最小保留 0。
+ */
+.el-tree-node__content {
+  padding-right: 6px;
+  padding-left: 2px;
+  border-radius: max(0px, calc(var(--art-radius) - 4px));
+}
+
+/*
+ * placeholder 统一 13px。
+ *
+ * 之前它走 `font-size: inherit`：桌面继承 14px 还能接受，但手机端输入框被强制
+ * 16px（防 iOS 聚焦自动放大），placeholder 就跟着变成全页最大的一行字 ——
+ * 比标题还显眼，和 13px 的标签/表格文字放一起尤其突兀。
+ * 钉在 13px 后，输入框内形成「占位提示 < 实际输入」的层次，与其它控件一致。
+ */
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder,
+.el-range-input::placeholder {
+  font-size: 13px;
+}
+
+/* 单选的 select 占位符是独立 span（不是 ::placeholder），同样收一档 */
+.el-select__placeholder.is-transparent {
+  font-size: 13px;
+}
+
+/* 按钮图标与文字的对齐 */
+.el-button > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 表格内的文字按钮间距收紧 */
+.el-table .el-button + .el-button {
+  margin-left: 6px;
+}
+
+/*
+ * 圆形图标按钮（`circle` 的图标按钮，顶栏等）不要 Element Plus 默认的
+ * 「相邻按钮 12px 左边距」——它由 EP 内置的 `.el-button+.el-button{margin-left:12px}`
+ * （theme-chalk/src/button.scss 的 `& + &`）施加，会让图标之间间距忽大忽小。
+ * 图标按钮统一靠容器 `gap` 排布，这里把相邻圆形图标按钮的左边距清零。
+ */
+.el-button.is-circle + .el-button.is-circle {
+  margin-left: 0;
+}
+
+/* 消息与通知的圆角跟随主题 */
+.el-message,
+.el-notification {
+  border-radius: var(--art-radius);
+}
+
+/* =====================================================================
+ * 手机端（≤768px）组件兜底
+ * ===================================================================== */
+@media (max-width: 768px) {
+  /*
+   * 输入框字号必须 ≥16px。
+   *
+   * iOS Safari 在聚焦 `font-size < 16px` 的输入框时会**自动放大整个页面**，
+   * 而且失焦后不会还原 —— 手机上填表单时页面忽大忽小、光标一换就跳，
+   * 这是「手机上填表单很难受」最隐蔽的一个原因（改一行就能解决）。
+   * 桌面保持 14px，不影响密集表格的观感。
+   */
+  .el-input__inner,
+  .el-textarea__inner,
+  .el-select__input {
+    font-size: 16px;
+  }
+
+  /* 弹窗/抽屉的头部与正文留白收紧，把高度和宽度让给内容 */
+  .el-dialog__header,
+  .el-drawer__header {
+    padding: 14px 16px;
+  }
+
+  .el-dialog__body {
+    padding: 16px 14px;
+  }
+
+  /* 全局消息默认 380px 宽，375px 屏会被撑出横向滚动 */
+  .el-message {
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+  }
+
+  /* 分页控件在手机上缩一档，省下约 10px 高度 */
+  .el-pagination {
+    --el-pagination-font-size: 13px;
+  }
+
+  /*
+   * 抽屉宽度：全站铺满。
+   *
+   * 各页面写的是 `size="39vw"` / `"47vw"` / `"78vw"` —— 在 375px 屏上分别是
+   * 146px / 176px / 292px：前两个连一句完整的话都放不下，最后一个又要横向滚动。
+   * 这些尺寸是按桌面视口调的，窄屏下没有一个成立，所以统一兜住。
+   *
+   * 用 `!important` 是因为 `el-drawer` 把 size 写成了**内联样式**，普通规则盖不住；
+   * 这里只覆盖宽度（rtl/ltr）与高度（btt/ttb），不碰其它属性。
+   */
+  .el-drawer.rtl,
+  .el-drawer.ltr {
+    width: 100% !important;
+  }
+
+  .el-drawer.btt,
+  .el-drawer.ttb {
+    height: 85% !important;
+  }
+}

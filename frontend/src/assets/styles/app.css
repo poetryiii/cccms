@@ -1,0 +1,183 @@
+/* =====================================================================
+ * 业务全局样式：页面高度链、卡片、滚动条、路由过渡、NProgress
+ * ===================================================================== */
+
+/* ---- 页面高度链 ----
+ * 内容区不滚动，由页面自己决定滚动方式：
+ *   .art-fill  → 列表页：撑满高度，表格主体内部滚动
+ *   .art-scroll → 普通页：页面整体纵向滚动
+ */
+.art-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.art-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* 内容区居中容器（配合 --art-container-width） */
+.art-page {
+  width: 100%;
+  max-width: var(--art-container-width);
+  margin: 0 auto;
+}
+
+/* ---- 通用卡片 ---- */
+.art-card {
+  background: var(--art-card-bg);
+  border: 1px solid var(--art-card-border);
+  border-radius: var(--art-radius);
+  box-shadow: var(--art-shadow-1);
+}
+
+.art-card-body {
+  padding: 16px;
+}
+
+/* ---- 路由过渡 ---- */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+/* 主题设置里的「页面切换动画 = 无」：只留 Vue 的 out-in 切换，不产生任何过渡帧。
+   这里不需要写 -enter-from 之类的规则 —— 没有匹配的 CSS，过渡就是瞬时的。 */
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* ---- 滚动条 ---- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--art-scrollbar-thumb);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--art-gray-500);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---- NProgress 进度条跟随主色 ---- */
+#nprogress .bar {
+  background: var(--art-primary) !important;
+}
+
+#nprogress .peg {
+  box-shadow:
+    0 0 10px var(--art-primary),
+    0 0 5px var(--art-primary) !important;
+}
+
+#nprogress .spinner-icon {
+  border-top-color: var(--art-primary) !important;
+  border-left-color: var(--art-primary) !important;
+}
+
+/* ---- 主题切换时禁止过渡，避免整页颜色渐变动画造成的闪烁 ---- */
+.theme-transition-off,
+.theme-transition-off * {
+  transition: none !important;
+}
+
+/* =====================================================================
+ * 移动端（≤900px）：高度链降级为「页面整体滚动」
+ * ---------------------------------------------------------------------
+ * 桌面端列表页用 `.art-fill` 撑满一屏、表格在**容器内部**滚动，一屏能多看好几行。
+ * 但手机竖屏里「搜索卡 + 工具栏 + 分页」三块都是 flex-shrink: 0，
+ * 固定吃掉 150~200px，唯一可压缩的表体只剩几十像素，而且页面本身不能滚 ——
+ * 表现就是「表格只剩两三行、还滑不动」。
+ *
+ * 窄屏下改成内容撑开高度，滚动条交给 `.layout-content`（见 LayoutContent.vue 的 @media），
+ * 表格自己也就不再需要固定高度（ArtTable 会同步把 height 降级为 auto）。
+ * ===================================================================== */
+@media (max-width: 900px) {
+  .art-fill {
+    height: auto;
+    min-height: 100%;
+  }
+
+  /*
+   * 退出降级：少数页面（系统配置这种「一个卡片 + 卡片内一块滚动区」的布局）
+   * 在窄屏也必须保持卡片内滚动 —— 否则卡片头的搜索 / 保存按钮会被一起滚走，
+   * 改完一个配置项想保存还得先滚回顶部。页面根节点加 `.art-fill--keep-scroll` 即可，
+   * 内容区（`.layout-content`）需要配套不接管滚动条，见 LayoutContent.vue。
+   *
+   * 必须写在上面的 `.art-fill` 之后：两者优先级相同，靠顺序生效。
+   */
+  .art-fill--keep-scroll {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* 卡片内边距收一档，把宽度让给内容（手机上每 1px 都算数） */
+  .art-card-body {
+    padding: 12px;
+  }
+}
+
+/* ---- 手机端（≤768px）通用兜底 ---- */
+@media (max-width: 768px) {
+  /* 图片/画布不该把页面撑出横向滚动条（表格除外：它需要自己的横向滚动） */
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  /* =====================================================================
+   * 手机端不出现任何滚动条（内容照常可以滑）
+   * ---------------------------------------------------------------------
+   * 触屏上的滚动条是纯视觉噪音，还会吃掉几像素宽度（表格最右侧那一列会被切掉）。
+   * 两类都要关：
+   *   1. 原生滚动条 —— WebKit 用 `::-webkit-scrollbar`，Firefox 用 `scrollbar-width`；
+   *   2. Element Plus 用 DOM 画的模拟滚动条（`el-table` 的表体、下拉面板都是这种），
+   *      它不受上面那条影响，要单独关掉 `.el-scrollbar__bar`。
+   * 用 `!important`：EP 自己也有带类名的 `::-webkit-scrollbar` 规则，优先级比通配高。
+   * ===================================================================== */
+  *::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .el-scrollbar__bar {
+    display: none !important;
+  }
+}

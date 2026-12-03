@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: 后端（语法 + 测试）
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cccms_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, redis, mbstring, bcmath, curl, openssl, sockets, fileinfo
+          coverage: none
+
+      - name: 安装依赖
+        working-directory: server
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: 生成本地 .env
+        working-directory: server
+        run: |
+          cp .env.example .env
+          php -r '
+          $map = [
+              "APP_ENV"      => "testing",
+              "APP_DEBUG"    => "false",
+              "DB_HOST"      => "127.0.0.1",
+              "DB_PORT"      => "3306",
+              "DB_DATABASE"  => "cccms_test",
+              "DB_USERNAME"  => "root",
+              "DB_PASSWORD"  => "root",
+              "REDIS_HOST"   => "127.0.0.1",
+              "REDIS_PORT"   => "6379",
+              "REDIS_PASSWORD" => "",
+          ];
+          $env = (string)file_get_contents(".env");
+          foreach ($map as $k => $v) {
+              $env = preg_replace("/^" . preg_quote($k, "/") . "=.*$/m", $k . "=" . $v, $env);
+          }
+          file_put_contents(".env", $env);
+          '
+
+
+      - name: 建表 + 种子
+        working-directory: server
+        run: php webman cccms:db-upgrade
+
+      - name: 结构迁移
+        working-directory: server
+        run: php webman cccms:db-migrate
+
+      - name: 测试
+        working-directory: server
+        env:
+          # 依赖 MySQL / Redis 的集成用例「失败即红」，不允许静默跳过（见 tests/run.php）
+          CCCMS_TEST_REQUIRE_SERVICES: '1'
+        run: php tests/run.php
+
+  frontend:
+    name: 前端（lint + 类型 + 单测）
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装依赖
+        working-directory: frontend
+        run: npm ci
+
+      - name: ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: 语言包体检（key 对齐 + 占位符合法）
+        working-directory: frontend
+        run: npm run i18n:check
+
+      # 文案上限 24 字（含占位符），例外见 scripts/check-copy-length.mjs 的 ALLOW
+      - name: 文案长度（≤24 字）
+        working-directory: frontend
+        run: npm run copy:check
+
+      - name: 类型检查
+        working-directory: frontend
+        run: npx vue-tsc --noEmit
+
+      - name: 单元测试
+        working-directory: frontend
+        run: npm test

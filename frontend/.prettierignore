@@ -1,0 +1,9 @@
+dist
+node_modules
+public
+package-lock.json
+playwright-report
+test-results
+
+# 构建产物：由 `npm run icons:build` 生成，格式化后会在下次构建被覆盖（且 diff 无意义）
+src/assets/styles/remixicon-subset.css

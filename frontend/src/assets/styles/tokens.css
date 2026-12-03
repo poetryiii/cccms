@@ -1,0 +1,147 @@
+/* =====================================================================
+ * 设计 token（唯一来源）
+ * 亮色定义在 :root，暗色覆盖在 html.dark（与 Element Plus 暗色机制一致）。
+ * 主色系列由 utils/theme.ts 在运行时按用户选择覆盖。
+ * ===================================================================== */
+
+:root {
+  /* ---- 品牌主色（默认值；运行时由 theme.ts 重算 --el-* 系列） ---- */
+  --art-primary: #2b6cff;
+
+  /* ---- 中性色阶 ---- */
+  --art-gray-50: #f8fafc;
+  --art-gray-100: #f2f5fa;
+  --art-gray-200: #e9edf5;
+  --art-gray-300: #d9e0ec;
+  --art-gray-400: #c2cbdb;
+  --art-gray-500: #98a2b5;
+  --art-gray-600: #6b7688;
+  --art-gray-700: #4a5568;
+  --art-gray-800: #2f3747;
+  --art-gray-900: #1f2430;
+
+  /* ---- 语义色 ---- */
+  --art-success: #21c26b;
+  --art-warning: #ff9f2e;
+  --art-danger: #f4524d;
+  --art-info: #8f98a8;
+
+  /* ---- 背景 / 文本 / 边框 ---- */
+  --art-body-bg: #f6f8fb;
+  --art-card-bg: #ffffff;
+  --art-card-border: #e9edf5;
+  --art-header-bg: #ffffff;
+  /* 顶栏分隔线与投影：默认标准档（1px 下边框、无投影），
+     其它档位见文件末尾的 html[data-header='*'] 覆盖块 */
+  --art-header-border: var(--art-card-border);
+  --art-header-shadow: none;
+  --art-sidebar-bg: #ffffff;
+  --art-hover-bg: #f2f5fa;
+  --art-main: #1f2430;
+  --art-sub: #5b6474;
+  --art-muted: #8f98a8;
+
+  /* ---- 列设置弹窗（列清单隔行底色，默认开启） ---- */
+  --art-column-stripe-bg: #f7f9fc;
+
+  /* ---- 侧栏语义色（侧栏内所有颜色都读这组，便于单独切深浅） ----
+     默认跟随明暗：html.dark 会把下面这组覆盖成深色版本（见文件末尾）。 */
+  --art-sidebar-text: var(--art-main);
+  --art-sidebar-text-sub: var(--art-muted);
+  --art-sidebar-hover: var(--art-hover-bg);
+  --art-sidebar-border: var(--art-card-border);
+  --art-sidebar-active-text: var(--el-color-primary);
+  --art-sidebar-active-bg: var(--el-color-primary-light-9);
+
+  /* ---- 布局尺寸 ---- */
+  --art-header-height: 56px;
+  --art-tagbar-height: 40px;
+  /* 侧栏展开宽度（设置抽屉可调，运行时由 utils/theme.ts 覆盖；默认值 = 改造前实际值） */
+  --art-sidebar-width: 230px;
+  --art-sidebar-collapsed-width: 64px;
+  --art-radius: 10px;
+  --art-container-width: 100%;
+  /* 内容区四周留白（主题设置抽屉可调，运行时由 utils/theme.ts 覆盖；这里的值只是首帧兜底） */
+  --art-content-padding: 10px;
+
+  /* ---- 阴影 ---- */
+  --art-shadow-1: 0 1px 2px rgb(16 24 40 / 5%);
+  --art-shadow-2: 0 4px 16px rgb(16 24 40 / 8%);
+
+  /* ---- 滚动条 ---- */
+  --art-scrollbar-thumb: #d3d9e4;
+
+  color-scheme: light;
+}
+
+html.dark {
+  --art-body-bg: #14161c;
+  --art-card-bg: #1c1f27;
+  --art-card-border: #2a2e39;
+  --art-header-bg: #1c1f27;
+  --art-sidebar-bg: #1c1f27;
+  --art-hover-bg: #23262f;
+  --art-main: #e8eaf0;
+  --art-sub: #a3abba;
+  --art-muted: #6f7787;
+
+  --art-column-stripe-bg: #202329;
+
+  --art-shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --art-shadow-2: 0 4px 16px rgb(0 0 0 / 36%);
+  --art-scrollbar-thumb: #3a4050;
+
+  color-scheme: dark;
+}
+
+/* 侧栏配色不跟随全局明暗时（设置抽屉里显式指定），由这个属性单独覆盖。
+   优先级说明：显式指定 > 明暗模式 —— 所以深色块写在 .dark 之后。 */
+html[data-sidebar='dark'] {
+  --art-sidebar-bg: #1c1f27;
+  --art-sidebar-text: rgb(255 255 255 / 88%);
+  --art-sidebar-text-sub: rgb(255 255 255 / 55%);
+  --art-sidebar-hover: rgb(255 255 255 / 8%);
+  --art-sidebar-border: rgb(255 255 255 / 10%);
+  --art-sidebar-active-text: #ffffff;
+  --art-sidebar-active-bg: var(--el-color-primary);
+}
+
+html[data-sidebar='light'] {
+  --art-sidebar-bg: #ffffff;
+  --art-sidebar-text: #1f2430;
+  --art-sidebar-text-sub: #8f98a8;
+  --art-sidebar-hover: #f2f5fa;
+  --art-sidebar-border: #e9edf5;
+  --art-sidebar-active-text: var(--el-color-primary);
+  --art-sidebar-active-bg: var(--el-color-primary-light-9);
+}
+
+/* ---- 顶栏风格（设置抽屉里切换；默认不加 data-header = 标准档 ---- */
+/* 通栏：顶栏取内容区底色，去掉分隔线，与内容连成一片（适合内容区本身有卡片的页面） */
+html[data-header='flush'] {
+  --art-header-bg: var(--art-body-bg);
+  --art-header-border: transparent;
+  --art-header-shadow: none;
+}
+
+/* 浮层：卡片底色 + 一道投影托起顶栏，靠层次而不是靠线条分隔 */
+html[data-header='float'] {
+  --art-header-bg: var(--art-card-bg);
+  --art-header-border: transparent;
+  --art-header-shadow: var(--art-shadow-1);
+}
+
+/* 减少动效：远程桌面 / 低配电脑 / 投屏时，侧栏宽度过渡与路由淡入会明显掉帧。
+   与系统偏好 prefers-reduced-motion 同效，但由用户显式开关控制。 */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* 灰度模式（演示 / 截屏场景；也顺手覆盖了「色弱」的真实诉求 —— 反色是错的） */
+html.grayscale {
+  filter: grayscale(1);
+}

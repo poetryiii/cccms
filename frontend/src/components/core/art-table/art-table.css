@@ -1,0 +1,549 @@
+/*
+ * ArtTable 的全部样式（从 `ArtTable.vue` 的 scoped 样式块逐条迁出）。
+ *
+ * 为什么不再用 scoped：拆分后 DOM 分散在 `ArtTable.vue` 与 `art-table/` 下的 5 个子组件里，
+ * scoped 样式只会给「本组件模板里的元素」加作用域 id，子组件内部元素匹配不到，
+ * 只能到处补 `:deep()`。这里改成一份以 `.art-table` 为根的普通样式（所有类名都带
+ * `art-table-` / `art-` 前缀，不会命中别的组件），`:deep(X)` 一律还原成普通后代选择器。
+ *
+ * 仍然需要「穿透」的只有 Element Plus 的内部结构（`.el-card__body` / `.el-table td` 等），
+ * 选择器保持与原 scoped 版本相同的特异性，避免覆盖顺序发生变化。
+ *
+ * 挂在 body 上的两个元素（右键菜单、筛选方案 popover 内容、密度下拉项）不在 `.art-table`
+ * 子树里，它们的规则保持无前缀（`.art-ctx-menu` / `.art-table-filter*` / `.art-table-density-on`）。
+ */
+
+.art-table {
+  display: flex;
+
+  /* flex:1 兼容被放进 flex 父容器（如 ArtSplitView 右栏）的场景，height:100% 兜底普通父容器 */
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.art-table-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * 无边框模式（页面传 `:border="false"`）。
+ *
+ * 只管到 `el-table` 的 `border` 属性还不够：卡片外框、投影、卡片内边距、
+ * 每行的横线、表格底部的 `::before` 分割线都不受它控制，所以这里一并去掉 ——
+ * 表格放在抽屉 / 面板里时贴着容器边，不会被框成一层套一层。表头保留一条底线区分标题行。
+ */
+.art-table-main.is-borderless {
+  padding: 0;
+  border: none;
+
+  /* 全局 .el-card 写的是 `box-shadow: var(--art-shadow-1) !important`，
+     这里必须同样 !important，靠选择器优先级（.art-table-main.is-borderless）盖掉它 */
+  box-shadow: none !important;
+}
+
+.art-table-main.is-borderless .el-card__body {
+  padding: 0;
+}
+
+.art-table-main.is-borderless .el-table td.el-table__cell {
+  border-bottom: 0;
+}
+
+.art-table-main.is-borderless .el-table::before {
+  display: none;
+}
+
+.art-table-main .el-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 16px 14px;
+}
+
+.art-table-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.art-table-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 勾选汇总条：与工具栏同色系，避免看起来像"多出来的一行表格" */
+.art-table-selected {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--art-sub);
+  background: var(--art-hover-bg, rgb(0 0 0 / 3%));
+  border-radius: 6px;
+}
+
+/*
+ * 浏览器内全屏：铺满可视区（不是系统级全屏，地址栏/标签页仍在，随时能切走）。
+ *
+ * 作用在**整张卡片**上（`.art-table-main`），而不是表格容器：
+ * 工具栏里有「退出全屏」按钮，只 fixed 表格的话按钮会被盖住，用户除了 Esc 没有退路。
+ *
+ * z-index 取 2000：高于布局（侧栏/顶栏约 1000），低于 ElMessage 的 3000 ——
+ * 全屏状态下保存提示依旧能看见。
+ */
+.art-table-main.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  margin: 0;
+  background: var(--art-card-bg);
+  border-radius: 0;
+}
+
+/* 卡片已经是 flex 纵向布局，这里只保证工具栏不参与压缩、表格吃掉剩余高度 */
+.art-table-main.is-fullscreen .art-table-toolbar {
+  flex-shrink: 0;
+}
+
+.art-table-toolbar-right {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+}
+
+/*
+ * 行内编辑：非编辑态的可点区域。
+ * 负边距抵消 el-table 单元格的内边距，悬停底色的边缘才不会和相邻格错开；
+ * 编辑态控件给 100% 宽度，切换时单元格高度不变（否则整行会跳一下）。
+ */
+.art-cell-edit {
+  min-height: 22px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  cursor: text;
+}
+
+.art-cell-edit:hover {
+  background: var(--art-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--art-card-border);
+}
+
+.art-cell-edit.is-readonly {
+  cursor: default;
+}
+
+.art-cell-edit.is-readonly:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.art-cell-control {
+  width: 100%;
+}
+
+/*
+ * 行右键菜单容器（内容由页面的 #context-menu 插槽决定）。
+ *
+ * z-index 3000 与 App.vue 下发的 el-config-provider 一致：高于全屏表格（2000），
+ * 低于全局消息（也是 3000，但后创建所以在上）。菜单打开时若有弹窗弹出，
+ * 点一下就会被 document 的 click 监听关掉，不用额外处理层级。
+ */
+.art-ctx-menu {
+  position: fixed;
+  z-index: 3000;
+  padding: 4px 0;
+  background: var(--el-bg-color-overlay);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  box-shadow: var(--el-box-shadow-light);
+}
+
+.art-table-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+/*
+ * 紧凑档：`el-config-provider` 的 size 只覆盖「有 size 属性」的组件（按钮 / 输入框 / 复选框），
+ * el-link、el-text 这类把字号写进自身组件变量（`--el-link-font-size` 等默认取 `--el-font-size-base`）
+ * 的组件不会跟着变。在容器上压一档基准字号，它们就一起缩小了。
+ */
+.art-table-wrap.is-compact {
+  --el-font-size-base: var(--el-font-size-extra-small);
+}
+
+/* ---- 搜索卡片（表格上方独立一张卡，折叠项用 v-show 隐藏，展开后换行铺开） ---- */
+.art-table-search {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.art-table-search .el-card__body {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+
+  /* 下方留少一点：表单项自身有 margin-bottom，合计约 12px */
+  padding: 14px 16px 6px;
+}
+
+.art-table-search-form {
+  flex: 1;
+  min-width: 0;
+}
+
+/* el-form inline 的默认间距偏松，收紧一点 */
+.art-table-search-form .el-form-item {
+  margin-right: 12px;
+  margin-bottom: 8px;
+}
+
+.art-table-search-form .el-form-item__label {
+  font-size: 13px;
+  color: var(--art-sub);
+}
+
+.art-table-search-form .el-input,
+.art-table-search-form .el-select,
+.art-table-search-form .el-date-editor {
+  width: 190px;
+}
+
+/* 日期范围要放下「起 ~ 止」两个日期，比普通输入框宽一点 */
+.art-table-search-form .el-range-editor {
+  width: 400px;
+}
+
+/* 多行关键字（请求参数 / 返回体）要放 JSON 片段，比普通输入框宽 */
+.art-table-search-form .art-table-search-textarea {
+  width: 280px;
+}
+
+.art-table-search-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+
+  /* 与第一个搜索项的控制区垂直居中对齐 */
+  padding-top: 1px;
+}
+
+.art-table-search-arrow {
+  margin-left: 2px;
+}
+
+.art-table-pager {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+
+.art-table-pager-left {
+  font-size: 13px;
+  color: var(--art-sub);
+}
+
+/* ---- 操作列：居中 + 自动换行（列宽不够时折行，而不是被裁掉） ---- */
+.art-table-wrap td.art-action-cell .cell {
+  display: flex;
+  flex-wrap: wrap;
+
+  /* 间距 6px 而不是 el-button 默认的 margin-left: 12px：
+     3~4 个两字按钮在 140~170px 的操作列里，12px 会白白吃掉 20~30px，
+     恰好把最后一个按钮挤到第二行 —— 各页面声明的列宽也是按 6px 估的 */
+  gap: 2px 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* flex 排布下 el-button 默认的 margin-left 会把整行推歪，间距统一交给 gap */
+.art-table-wrap td.art-action-cell .cell .el-button + .el-button {
+  margin-left: 0;
+}
+
+/* 表头「操作」也居中，与单元格里的按钮群对齐（el-table 的 headerAlign 之外再兜一层） */
+.art-table-wrap th.art-action-head .cell {
+  justify-content: center;
+}
+
+/* ---- 隐私遮罩：默认只显示小眼睛，鼠标悬停单元格才显示真实内容 ---- */
+.art-table-wrap .el-table__body td.art-private-cell {
+  position: relative;
+  cursor: help;
+}
+
+.art-table-wrap .el-table__body td.art-private-cell .cell {
+  visibility: hidden;
+}
+
+/* 眼睛图标用内联 SVG，不额外引资源；颜色跟随次要文字色 */
+.art-table-wrap .el-table__body td.art-private-cell::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  content: '';
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
+  opacity: 0.7;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.art-table-wrap .el-table__body td.art-private-cell:hover .cell {
+  visibility: visible;
+}
+
+.art-table-wrap .el-table__body td.art-private-cell:hover::after {
+  content: none;
+}
+
+/* 密度下拉里当前生效的档位：加粗 + 主题色，一眼看出现在用的是哪档 */
+.art-table-density-on {
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+
+.art-table-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.art-table-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--art-main);
+  border-bottom: 1px solid var(--art-card-border);
+}
+
+.art-table-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.art-table-filter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.art-table-filter-item .el-button {
+  padding: 0;
+}
+
+.art-table-filter-empty {
+  padding: 8px 0;
+  font-size: 12px;
+  color: var(--art-muted);
+  text-align: center;
+}
+
+.art-table-filter-save {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---- 列头筛选（枚举复选下拉 / 文本输入，统一弹层） ---- */
+/*
+ * 排序 + 筛选共存的列头：el-table 的排序箭头（.caret-wrapper）是 .cell 的兄弟节点，
+ * 标题块若占满整行就会把箭头挤到下一行。这里把 .cell 改成 flex 单行排布，
+ * 再用 order 把顺序调成「标题 → 排序箭头 → 漏斗图标」。
+ */
+.art-table-wrap th.el-table__cell.art-table-head--filter .cell {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.art-table-wrap th.el-table__cell.art-table-head--filter .caret-wrapper {
+  order: 2;
+  flex-shrink: 0;
+
+  /* 默认 24px 太占位，这里收窄到 16px，箭头仍居中 */
+  width: 16px;
+}
+
+.art-table-wrap th.el-table__cell.art-table-head--filter .sort-caret {
+  left: 3px;
+}
+
+/* 撑满剩余宽度：标题按列对齐方式排布，排序箭头与漏斗图标被顶到列头最右侧 */
+.art-table-head-label {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 页面自绘列头：内容（如挂在列头的筛选器）由页面排版，放开 .cell 的裁剪与单行省略 */
+.art-table-wrap th.el-table__cell.art-table-head--slot .cell {
+  overflow: visible;
+  white-space: normal;
+}
+
+.art-table-head-filter {
+  order: 3;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--art-muted);
+  cursor: pointer;
+}
+
+.art-table-head-filter:hover {
+  color: var(--el-color-primary);
+}
+
+/* 有筛选条件时高亮，和 el-table 原生筛选图标的高亮语义保持一致 */
+.art-table-head-filter.is-active {
+  color: var(--el-color-primary);
+}
+
+.art-table-head-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 日期范围：撑满弹层宽度（日历面板挂在这里，teleported=false） */
+.art-table-date-picker .el-date-editor {
+  width: 100%;
+}
+
+/* 规范：重置在左、筛选在右，均为按钮形式（筛选为主题色 primary） */
+.art-table-head-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* =====================================================================
+ * 手机端（≤768px）：搜索区单列 + 工具栏换行 + 触摸目标放大
+ * ---------------------------------------------------------------------
+ * 桌面写法里搜索控件固定 190px、日期范围 400px、工具栏右侧 5 个 32px 图标。
+ * 375px 屏上那套尺寸的后果不是「不好看」而是**整页横向滚动**（400 > 375），
+ * 滑动时表头和内容错位，页面完全没法读。
+ * ===================================================================== */
+.art-table.is-narrow .art-table-search .el-card__body {
+  flex-direction: column;
+  gap: 0;
+  padding: 12px 12px 4px;
+}
+
+/* 搜索项一行一个：label 在左、控件吃掉剩余宽度 */
+.art-table.is-narrow .art-table-search-form {
+  width: 100%;
+}
+
+.art-table.is-narrow .art-table-search-form .el-form-item {
+  display: flex;
+  width: 100%;
+  margin-right: 0;
+  margin-bottom: 10px;
+}
+
+.art-table.is-narrow .art-table-search-form .el-form-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.art-table.is-narrow .art-table-search-form .el-input,
+.art-table.is-narrow .art-table-search-form .el-select,
+.art-table.is-narrow .art-table-search-form .el-date-editor {
+  width: 100%;
+}
+
+/* 按钮铺满一行、等分，拇指好点 */
+.art-table.is-narrow .art-table-search-actions {
+  display: flex;
+  width: 100%;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+.art-table.is-narrow .art-table-search-actions .el-button {
+  flex: 1;
+  margin-left: 0;
+}
+
+/* 工具栏：右侧图标组允许落到第二行，不与左侧主操作抢宽度 */
+.art-table.is-narrow .art-table-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.art-table.is-narrow .art-table-toolbar-right {
+  margin-left: auto;
+}
+
+.art-table.is-narrow .art-table-toolbar .el-button.is-circle {
+  width: 36px;
+  height: 36px;
+}
+
+.art-table.is-narrow .art-table-main .el-card__body {
+  padding: 10px 12px 12px;
+}
+
+/* 分页与页面自定义的左槽在窄屏挤在一行会换行，显式允许换行避免溢出 */
+.art-table.is-narrow .art-table-pager {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+/*
+ * 触屏（主指针无 hover）：隐私列改成「模糊 + 点击展开」。
+ *
+ * 桌面那套 `visibility: hidden` + `:hover` 在手机上等于把整列数据藏死
+ * （永远只有一个眼睛图标，且无法通过任何操作显示）。
+ * 模糊保留「不直接暴露」的隐私语义，点一下就能看。
+ */
+@media (hover: none) {
+  .art-table-wrap .el-table__body td.art-private-cell .cell {
+    visibility: visible;
+    filter: blur(6px);
+    transition: filter 0.15s ease;
+  }
+
+  .art-table-wrap .el-table__body td.art-private-cell.is-revealed .cell {
+    filter: none;
+  }
+
+  /* 内容已模糊可见，眼睛角标属于重复提示，去掉避免两层叠加 */
+  .art-table-wrap .el-table__body td.art-private-cell::after {
+    content: none;
+  }
+}

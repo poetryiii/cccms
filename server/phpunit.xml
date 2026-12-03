@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PHPUnit：承载自研 runner 表达不了的部分 —— mock、数据工厂、覆盖率。
+
+  分工：
+    - `php tests/run.php`  零依赖、纯逻辑、2 秒内跑完 → 提交前快速门禁（composer test）
+    - `vendor/bin/phpunit` 需要 mock / 库 / 覆盖率的用例 → CI 的深度检查（composer test:phpunit）
+
+  覆盖率（`composer test:coverage`）需要 Xdebug 或 PCOV；两者都没有时 PHPUnit 会
+  直接跳过覆盖率输出而**不失败**，所以阈值不能只靠 PHPUnit：`composer test:coverage`
+  结尾挂 `tools/coverage-gate.php`，它负责
+    - 驱动缺失 / clover 报表缺失 → 直接失败（而不是"没报表=通过"）；
+    - 语句 / 方法覆盖率与 `coverage-baseline.json` 比较，低于基线即失败（只升不降）；
+    - 覆盖率提升后用 `php tools/coverage-gate.php --update` 抬基线并提交。
+  基线是提交进仓库的文件，评审时它的 diff 就是"测试变强了还是变弱了"的凭证。
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/phpunit/bootstrap.php"
+         colors="true"
+         cacheDirectory="runtime/phpunit"
+         beStrictAboutOutputDuringTests="false"
+         failOnWarning="false"
+         failOnRisky="false">
+
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix="Test.php">tests/phpunit</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <!-- 覆盖率只统计「可单测的纯逻辑 / 支撑类」：Logic 大量依赖请求上下文与库，
+             把它们算进来只会得到一个永远偏低的数字，掩盖真正的薄弱点 -->
+        <include>
+            <directory>plugin/cccms/support</directory>
+        </include>
+        <exclude>
+            <directory>plugin/cccms/support/attribute</directory>
+        </exclude>
+    </source>
+</phpunit>

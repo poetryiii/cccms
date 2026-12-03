@@ -1,0 +1,81 @@
+{
+  "name": "cccms/cccms",
+  "type": "project",
+  "license": "MIT",
+  "description": "CCCMS 后台管理系统：Webman 服务端（插件化架构 + RBAC + 数据权限 + 审计链）。",
+  "keywords": [
+    "cccms",
+    "admin",
+    "webman",
+    "rbac"
+  ],
+  "require": {
+    "php": ">=8.2",
+    "workerman/webman-framework": "^2.1",
+    "monolog/monolog": "^2.0",
+    "topthink/think-orm": "^4.0",
+    "webman/redis": "^2.1",
+    "firebase/php-jwt": "^7.1",
+    "webman/console": "^2.2",
+    "workerman/crontab": "^1.0",
+    "predis/predis": "^3.6",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "suggest": {
+    "ext-event": "For better performance. ",
+    "ext-redis": "phpredis 扩展（未安装时自动回退 predis）",
+    "aliyuncs/oss-sdk-php": "仅当 upload.storage_driver=oss 时需要（storage/OssDriver 会按需检查，未安装时给出明确提示）",
+    "qcloud/cos-sdk-v5": "仅当 upload.storage_driver=cos 时需要（storage/CosDriver 同上）",
+    "qiniu/php-sdk": "仅当 upload.storage_driver=qiniu 时需要（storage/QiniuDriver 同上）"
+  },
+  "autoload": {
+    "psr-4": {
+      "app\\": "./app",
+      "plugin\\": "./plugin",
+      "support\\": "./support"
+    }
+  },
+  "scripts": {
+    "test": [
+      "php tests/run.php"
+    ],
+    "doctor": [
+      "php webman cccms:doctor --json"
+    ],
+    "ci": [
+      "php webman cccms:doctor --json",
+      "php tests/run.php"
+    ],
+    "test:phpunit": [
+      "phpunit"
+    ],
+    "test:coverage": [
+      "phpunit --coverage-text --coverage-clover runtime/coverage/clover.xml"
+    ],
+    "test:coverage:update": [
+      "phpunit --coverage-clover runtime/coverage/clover.xml"
+    ],
+    "analyse": [
+      "phpstan analyse --memory-limit=1G"
+    ],
+    "cs:check": [
+      "php-cs-fixer fix --dry-run --diff --using-cache=no"
+    ],
+    "cs:fix": [
+      "php-cs-fixer fix"
+    ]
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "phpstan/phpstan": "^2.2",
+    "phpunit/phpunit": "11"
+  }
+}
